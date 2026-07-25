@@ -34,7 +34,7 @@ export const api = {
     if (MOCK) { await wait(500); return { id: "u_" + email, email, name: email.split("@")[0] }; }
     return request("/auth/login", { method: "POST", body: JSON.stringify({ email, password: _password }) });
   },
-  async register(email: string, _password: string, name: string) {
+  async register(email: string, _password: string, name: string): Promise<{ id: string; email: string; name: string }> {
     if (MOCK) { await wait(500); return { id: "u_" + email, email, name }; }
     return request("/auth/register", { method: "POST", body: JSON.stringify({ email, password: _password, name }) });
   },
