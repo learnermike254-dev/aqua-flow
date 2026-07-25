@@ -1,24 +1,63 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { Header } from "@/components/aqua/Header";
+import { Hero } from "@/components/aqua/Hero";
+import { ProductCatalog } from "@/components/aqua/ProductCatalog";
+import { FulfillmentSection } from "@/components/aqua/FulfillmentSection";
+import { PaymentBanner } from "@/components/aqua/PaymentBanner";
+import { Features, Footer } from "@/components/aqua/Features";
+import { CartDrawer } from "@/components/aqua/CartDrawer";
+import { CheckoutDialog } from "@/components/aqua/CheckoutDialog";
+import { AuthDialog } from "@/components/aqua/AuthDialog";
+import { OrderSuccess } from "@/components/aqua/OrderSuccess";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "AQUA — Water is Life · Pure water, delivered" },
+      { name: "description", content: "Ultra-pure drinking water on demand. Bottles, crates and refillable jugs — free station pickup or fast home & office delivery. Pay with Airtel Money." },
+      { property: "og:title", content: "AQUA — Water is Life" },
+      { property: "og:description", content: "Bottles, crates & 20L jugs. Delivered or picked up. Pay with Airtel Money." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [cartOpen, setCartOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [successOpen, setSuccessOpen] = useState(false);
+  const [placed, setPlaced] = useState<{ orderId: string; code: string }>({ orderId: "", code: "" });
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
+    <div className="relative min-h-screen">
+      <Header onCart={() => setCartOpen(true)} onAuth={() => setAuthOpen(true)} />
+      <Hero />
+      <Features />
+      <ProductCatalog />
+      <FulfillmentSection />
+      <PaymentBanner onOpen={() => setCheckoutOpen(true)} />
+      <Footer />
+
+      <CartDrawer
+        open={cartOpen}
+        onOpenChange={setCartOpen}
+        onCheckout={() => { setCartOpen(false); setCheckoutOpen(true); }}
       />
+      <CheckoutDialog
+        open={checkoutOpen}
+        onOpenChange={setCheckoutOpen}
+        onDone={(orderId, code) => {
+          setPlaced({ orderId, code });
+          setCheckoutOpen(false);
+          setSuccessOpen(true);
+        }}
+      />
+      <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
+      <OrderSuccess open={successOpen} onOpenChange={setSuccessOpen} orderId={placed.orderId} code={placed.code} />
     </div>
   );
 }
