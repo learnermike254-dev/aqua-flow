@@ -34,7 +34,7 @@ export function FulfillmentSection() {
                   <MapPin className="mt-0.5 h-5 w-5 text-azure" />
                   <div>
                     <div className="font-semibold text-deep">AQUA HQ Station</div>
-                    <div className="text-sm text-muted-foreground">Plot 42, Kampala Industrial Park</div>
+                    <div className="text-sm text-muted-foreground">Waiyaki Way, Westlands · Nairobi</div>
                   </div>
                 </div>
                 <div className="flex items-start gap-3 rounded-2xl border border-border bg-white/70 p-4">
@@ -73,7 +73,7 @@ export function FulfillmentSection() {
                   className="min-h-24 rounded-xl bg-white/80"
                 />
                 <div className="rounded-xl bg-secondary p-3 text-xs text-muted-foreground">
-                  Dynamic fee: <span className="font-bold text-deep">UGX 5,000 base + UGX 500 per extra item</span>
+                  Dynamic fee: <span className="font-bold text-deep">Ksh 150 base + Ksh 20 per extra item</span>
                 </div>
               </div>
             )}
@@ -111,7 +111,7 @@ export function FulfillmentSection() {
             </div>
             <div className="relative">
               <div className="text-xs uppercase tracking-widest text-white/70">Live Zone</div>
-              <div className="mt-1 font-display text-2xl font-black">Serving Kampala & surrounding</div>
+              <div className="mt-1 font-display text-2xl font-black">Serving Nairobi, Kiambu & Mombasa</div>
               <div className="mt-6 grid grid-cols-2 gap-3 max-w-sm">
                 {[
                   { k: "Avg delivery", v: "38 min" },

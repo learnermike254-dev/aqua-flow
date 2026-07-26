@@ -37,6 +37,7 @@ function Index() {
     <div className="relative min-h-screen">
       <Header onCart={() => setCartOpen(true)} onAuth={() => setAuthOpen(true)} />
       <Hero />
+      <DropPointSelector />
       <Features />
       <ProductCatalog />
       <FulfillmentSection />
