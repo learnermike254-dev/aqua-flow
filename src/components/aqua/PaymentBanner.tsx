@@ -9,17 +9,17 @@ export function PaymentBanner({ onOpen }: { onOpen: () => void }) {
         <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
           <div>
             <div className="text-xs font-bold uppercase tracking-[0.3em] text-white/70">Payments</div>
-            <h2 className="mt-2 font-display text-4xl font-black leading-tight sm:text-5xl">Pay with Airtel Mobile Money.</h2>
-            <p className="mt-3 max-w-md text-white/80">Two ways to pay — trigger a USSD push on your phone, or submit an existing Airtel transaction code. Live status the whole way.</p>
+            <h2 className="mt-2 font-display text-4xl font-black leading-tight sm:text-5xl">Pay directly with M-Pesa or Airtel Money.</h2>
+            <p className="mt-3 max-w-md text-white/80">Each order goes straight to your chosen AQUA station vendor's payment number. Paste your transaction reference to verify — no middleman, no waiting.</p>
             <button onClick={onOpen} className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-deep hover:bg-white/90">
-              <Smartphone className="h-4 w-4" /> Open Airtel Checkout
+              <Smartphone className="h-4 w-4" /> Open Mobile Money Checkout
             </button>
           </div>
           <div className="grid gap-3">
             {[
-              { icon: Smartphone, t: "USSD Push", d: "Enter your Airtel number — approve on your phone." },
-              { icon: KeyRound, t: "Payment Code", d: "Paid manually? Submit your transaction code (e.g. AMX981273)." },
-              { icon: ShieldCheck, t: "Live Verification", d: "Awaiting → Submitted → Verified." },
+              { icon: Smartphone, t: "Direct Vendor Payment", d: "Send to your station's M-Pesa or Airtel number." },
+              { icon: KeyRound, t: "Reference Verification", d: "Paste your code (e.g. SKI7GH2X9K or AMX981273)." },
+              { icon: ShieldCheck, t: "Live Status", d: "Awaiting → Submitted → Verified." },
             ].map((s) => (
               <div key={s.t} className="flex items-start gap-3 rounded-2xl glass-dark p-4">
                 <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/15">

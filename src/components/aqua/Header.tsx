@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Droplet, ShoppingCart, User2, Search } from "lucide-react";
+import { Droplet, ShoppingCart, User2, Store, UserCircle2, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/lib/store";
 
@@ -9,7 +9,7 @@ interface Props {
 }
 
 export function Header({ onCart, onAuth }: Props) {
-  const { cart, user } = useStore();
+  const { cart, user, role, setRole } = useStore();
   const count = cart.reduce((n, i) => n + i.qty, 0);
 
   return (
@@ -25,33 +25,50 @@ export function Header({ onCart, onAuth }: Props) {
         </Link>
 
         <nav className="ml-6 hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex">
-          <a href="#catalog" className="hover:text-foreground">Shop</a>
+          <a href="#droppoint" className="hover:text-foreground">Drop-points</a>
+          <a href="#catalog" className="hover:text-foreground">Catalog</a>
           <a href="#fulfillment" className="hover:text-foreground">Delivery</a>
-          <a href="#payment" className="hover:text-foreground">Airtel Pay</a>
           <Link to="/orders" className="hover:text-foreground">Track Order</Link>
+          <Link to="/seller" className="hover:text-foreground">Seller Hub</Link>
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <div className="relative hidden sm:block">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <input
-              placeholder="Search water, jugs, pumps…"
-              className="h-9 w-56 rounded-full border border-input bg-white/70 pl-8 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
-            />
+          {/* Role switcher */}
+          <div className="hidden items-center gap-1 rounded-full border border-border bg-white/70 p-1 sm:inline-flex">
+            <button
+              onClick={() => setRole("client")}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition ${role === "client" ? "bg-deep text-white shadow" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              <UserCircle2 className="h-3.5 w-3.5" /> Client
+            </button>
+            <Link
+              to="/seller"
+              onClick={() => setRole("seller")}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition ${role === "seller" ? "bg-deep text-white shadow" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              <Store className="h-3.5 w-3.5" /> Seller
+            </Link>
           </div>
+
           <Button variant="ghost" size="sm" onClick={onAuth} className="gap-2">
             <User2 className="h-4 w-4" />
             <span className="hidden sm:inline">{user ? user.name : "Sign in"}</span>
           </Button>
-          <Button size="sm" onClick={onCart} className="relative gap-2 bg-deep text-white hover:bg-deep/90">
-            <ShoppingCart className="h-4 w-4" />
-            <span className="hidden sm:inline">Cart</span>
-            {count > 0 && (
-              <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-azure px-1 text-[10px] font-bold text-white shadow">
-                {count}
-              </span>
-            )}
-          </Button>
+          {role === "seller" ? (
+            <Button asChild size="sm" className="gap-2 bg-deep text-white hover:bg-deep/90">
+              <Link to="/seller"><LayoutDashboard className="h-4 w-4" /><span className="hidden sm:inline">Dashboard</span></Link>
+            </Button>
+          ) : (
+            <Button size="sm" onClick={onCart} className="relative gap-2 bg-deep text-white hover:bg-deep/90">
+              <ShoppingCart className="h-4 w-4" />
+              <span className="hidden sm:inline">Cart</span>
+              {count > 0 && (
+                <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-azure px-1 text-[10px] font-bold text-white shadow">
+                  {count}
+                </span>
+              )}
+            </Button>
+          )}
         </div>
       </div>
     </header>

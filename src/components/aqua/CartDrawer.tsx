@@ -1,6 +1,6 @@
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { useStore, formatUGX } from "@/lib/store";
+import { useStore, formatKES as formatUGX } from "@/lib/store";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 
 interface Props {
@@ -64,7 +64,7 @@ export function CartDrawer({ open, onOpenChange, onCheckout }: Props) {
             <div className="flex justify-between text-muted-foreground"><span>{fulfillment === "pickup" ? "Pickup" : "Delivery"}</span><span>{fulfillment === "pickup" ? "Free" : formatUGX(deliveryFee)}</span></div>
             <div className="flex justify-between border-t border-border pt-2 font-display text-lg font-black text-deep"><span>Total</span><span>{formatUGX(total)}</span></div>
             <Button disabled={cart.length === 0} onClick={onCheckout} className="mt-3 h-11 w-full rounded-full bg-deep text-white hover:bg-deep/90">
-              Checkout with Airtel Money
+              Checkout with M-Pesa / Airtel
             </Button>
           </div>
         </SheetFooter>

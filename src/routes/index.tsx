@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/aqua/Header";
 import { Hero } from "@/components/aqua/Hero";
+import { DropPointSelector } from "@/components/aqua/DropPointSelector";
 import { ProductCatalog } from "@/components/aqua/ProductCatalog";
 import { FulfillmentSection } from "@/components/aqua/FulfillmentSection";
 import { PaymentBanner } from "@/components/aqua/PaymentBanner";
@@ -36,6 +37,7 @@ function Index() {
     <div className="relative min-h-screen">
       <Header onCart={() => setCartOpen(true)} onAuth={() => setAuthOpen(true)} />
       <Hero />
+      <DropPointSelector />
       <Features />
       <ProductCatalog />
       <FulfillmentSection />
