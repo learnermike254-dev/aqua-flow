@@ -14,16 +14,311 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      addresses: {
+        Row: {
+          created_at: string
+          formatted_address: string
+          id: string
+          instructions: string
+          is_default: boolean
+          label: string
+          latitude: number | null
+          longitude: number | null
+          place_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          formatted_address: string
+          id?: string
+          instructions?: string
+          is_default?: boolean
+          label: string
+          latitude?: number | null
+          longitude?: number | null
+          place_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          formatted_address?: string
+          id?: string
+          instructions?: string
+          is_default?: boolean
+          label?: string
+          latitude?: number | null
+          longitude?: number | null
+          place_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      orders: {
+        Row: {
+          buyer_id: string
+          created_at: string
+          delivery_address: string
+          delivery_fee: number
+          delivery_slot: string
+          driver_name: string | null
+          driver_phone: string | null
+          eta_minutes: number | null
+          id: string
+          items: Json
+          order_number: string
+          payment_method: string
+          payment_status: string
+          seller_id: string | null
+          status: string
+          subtotal: number
+          total: number
+          updated_at: string
+          verification_code: string
+        }
+        Insert: {
+          buyer_id: string
+          created_at?: string
+          delivery_address: string
+          delivery_fee?: number
+          delivery_slot: string
+          driver_name?: string | null
+          driver_phone?: string | null
+          eta_minutes?: number | null
+          id?: string
+          items?: Json
+          order_number: string
+          payment_method?: string
+          payment_status?: string
+          seller_id?: string | null
+          status?: string
+          subtotal: number
+          total: number
+          updated_at?: string
+          verification_code: string
+        }
+        Update: {
+          buyer_id?: string
+          created_at?: string
+          delivery_address?: string
+          delivery_fee?: number
+          delivery_slot?: string
+          driver_name?: string | null
+          driver_phone?: string | null
+          eta_minutes?: number | null
+          id?: string
+          items?: Json
+          order_number?: string
+          payment_method?: string
+          payment_status?: string
+          seller_id?: string | null
+          status?: string
+          subtotal?: number
+          total?: number
+          updated_at?: string
+          verification_code?: string
+        }
+        Relationships: []
+      }
+      payment_methods: {
+        Row: {
+          created_at: string
+          id: string
+          is_default: boolean
+          kind: string
+          label: string
+          masked_value: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          kind: string
+          label: string
+          masked_value: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          kind?: string
+          label?: string
+          masked_value?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string
+          id: string
+          language: string
+          phone: string
+          refill_reminders: boolean
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          id: string
+          language?: string
+          phone?: string
+          refill_reminders?: boolean
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          language?: string
+          phone?: string
+          refill_reminders?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      reviews: {
+        Row: {
+          buyer_id: string
+          comment: string
+          created_at: string
+          id: string
+          order_id: string
+          rating: number
+          seller_id: string
+          seller_response: string | null
+          updated_at: string
+        }
+        Insert: {
+          buyer_id: string
+          comment?: string
+          created_at?: string
+          id?: string
+          order_id: string
+          rating: number
+          seller_id: string
+          seller_response?: string | null
+          updated_at?: string
+        }
+        Update: {
+          buyer_id?: string
+          comment?: string
+          created_at?: string
+          id?: string
+          order_id?: string
+          rating?: number
+          seller_id?: string
+          seller_response?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seller_profiles: {
+        Row: {
+          business_license: string
+          business_name: string
+          contact_phone: string
+          created_at: string
+          id: string
+          notifications_enabled: boolean
+          operating_hours: string
+          owner_id: string
+          payout_label: string
+          payout_method: string
+          service_area: string
+          service_radius_km: number
+          updated_at: string
+          verified: boolean
+        }
+        Insert: {
+          business_license?: string
+          business_name: string
+          contact_phone?: string
+          created_at?: string
+          id?: string
+          notifications_enabled?: boolean
+          operating_hours?: string
+          owner_id: string
+          payout_label?: string
+          payout_method?: string
+          service_area?: string
+          service_radius_km?: number
+          updated_at?: string
+          verified?: boolean
+        }
+        Update: {
+          business_license?: string
+          business_name?: string
+          contact_phone?: string
+          created_at?: string
+          id?: string
+          notifications_enabled?: boolean
+          operating_hours?: string
+          owner_id?: string
+          payout_label?: string
+          payout_method?: string
+          service_area?: string
+          service_radius_km?: number
+          updated_at?: string
+          verified?: boolean
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "buyer" | "seller" | "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +445,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["buyer", "seller", "admin"],
+    },
   },
 } as const
