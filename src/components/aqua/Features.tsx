@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Droplet, ShieldCheck, Zap, Leaf } from "lucide-react";
 
 const FEATURES = [
@@ -34,20 +35,21 @@ export function Footer() {
           <p className="mt-2 max-w-sm text-sm">Water is life. We deliver purity — bottled, crated, or refilled — right to your door or ready at our station.</p>
         </div>
         <div>
-          <div className="text-xs font-bold uppercase tracking-widest text-white/60">Shop</div>
+          <div className="text-xs font-bold uppercase tracking-widest text-white/60">Explore</div>
           <ul className="mt-2 space-y-1 text-sm">
-            <li><a href="#catalog" className="hover:text-white">Bottles</a></li>
-            <li><a href="#catalog" className="hover:text-white">Crates & Packs</a></li>
-            <li><a href="#catalog" className="hover:text-white">Dispenser Jugs</a></li>
-            <li><a href="#catalog" className="hover:text-white">Accessories</a></li>
+            <li><Link to="/browse" className="hover:text-white">Browse water</Link></li>
+            <li><Link to="/orders" className="hover:text-white">Track order</Link></li>
+            <li><Link to="/seller" className="hover:text-white">Join as seller</Link></li>
+            <li><Link to="/about" className="hover:text-white">About</Link></li>
           </ul>
         </div>
         <div>
-          <div className="text-xs font-bold uppercase tracking-widest text-white/60">Company</div>
+          <div className="text-xs font-bold uppercase tracking-widest text-white/60">Help</div>
           <ul className="mt-2 space-y-1 text-sm">
-            <li>AQUA HQ · Kampala Industrial Park</li>
-            <li>Mon–Sat · 7am – 8pm</li>
-            <li>hello@aqua.co</li>
+            <li><Link to="/faq" className="hover:text-white">FAQ</Link></li>
+            <li><Link to="/support" className="hover:text-white">Contact</Link></li>
+            <li><Link to="/privacy" className="hover:text-white">Privacy Policy</Link></li>
+            <li><Link to="/terms" className="hover:text-white">Terms</Link></li>
           </ul>
         </div>
       </div>
