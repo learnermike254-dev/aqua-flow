@@ -24,12 +24,16 @@ export function Header({ onCart, onAuth }: Props) {
           </div>
         </Link>
 
-        <nav className="ml-6 hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex">
-          <a href="#droppoint" className="hover:text-foreground">Drop-points</a>
-          <a href="#catalog" className="hover:text-foreground">Catalog</a>
-          <a href="#fulfillment" className="hover:text-foreground">Delivery</a>
-          <Link to="/orders" className="hover:text-foreground">Track Order</Link>
-          <Link to="/seller" className="hover:text-foreground">Seller Hub</Link>
+        <nav className="ml-6 hidden items-center gap-5 text-sm font-medium text-muted-foreground md:flex">
+          {([
+            ["/browse", "Browse"],
+            ["/orders", "Track Order"],
+            ["/about", "About"],
+            ["/support", "Support"],
+            ["/seller", "Seller Hub"],
+          ] as const).map(([to, label]) => (
+            <Link key={to} to={to} className="transition hover:text-foreground" activeProps={{ className: "font-bold text-deep" }}>{label}</Link>
+          ))}
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
