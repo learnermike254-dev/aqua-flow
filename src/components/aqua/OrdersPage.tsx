@@ -3,6 +3,9 @@ import { useStore, formatKES, type OrderStatus, type Order } from "@/lib/store";
 import { CheckCircle2, Circle, PackageCheck, Truck, Store, MapPin, Clock, QrCode, PackageOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
+import { QRCodeSVG } from "qrcode.react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { BuyerPreferences } from "./BuyerPreferences";
 import { ReviewModal } from "./ReviewModal";
 
 const STEPS: { key: OrderStatus; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -13,19 +16,6 @@ const STEPS: { key: OrderStatus; label: string; icon: React.ComponentType<{ clas
 ];
 
 function statusIndex(s: OrderStatus) { return STEPS.findIndex((x) => x.key === s); }
-
-function QRPlaceholder({ code }: { code: string }) {
-  const cells = 12;
-  const seed = [...code].reduce((a, c) => a + c.charCodeAt(0), 0);
-  return (
-    <div className="grid gap-[2px] rounded-xl bg-white p-2" style={{ gridTemplateColumns: `repeat(${cells}, 1fr)` }}>
-      {Array.from({ length: cells * cells }).map((_, i) => {
-        const on = ((i * 131 + seed * 17) % 7) < 3 || i < cells || i % cells === 0 || i % cells === cells - 1 || i >= cells * (cells - 1);
-        return <div key={i} className={`aspect-square ${on ? "bg-deep" : "bg-white"}`} />;
-      })}
-    </div>
-  );
-}
 
 function OrderCard({ order }: { order: Order }) {
   const { stations, dropPoints } = useStore();
@@ -91,6 +81,7 @@ function OrderCard({ order }: { order: Order }) {
           </div>
 
           <div className="mt-4 flex flex-wrap gap-3 text-xs text-muted-foreground">
+            {order.deliverySlot && <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{order.deliverySlot}</span>}
             {order.fulfillment === "delivery" ? (
               <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" /> {order.address}</span>
             ) : (
@@ -105,7 +96,7 @@ function OrderCard({ order }: { order: Order }) {
           <div className="mt-1 font-display text-3xl font-black tracking-widest text-deep">{order.verificationCode}</div>
           <p className="mt-1 text-xs text-muted-foreground">Show this code (or the QR) to the rider / at pickup.</p>
           <div className="mt-3 max-w-40">
-            <QRPlaceholder code={order.verificationCode + order.id} />
+            <QRCodeSVG value={JSON.stringify({orderId:order.id, code:order.verificationCode})} title={`Verification for ${order.id}`} size={144} fgColor="var(--primary)" bgColor="var(--card)" marginSize={2} />
           </div>
           <div className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground">
             <QrCode className="h-3 w-3" /> AQUA · {order.id}
@@ -117,14 +108,17 @@ function OrderCard({ order }: { order: Order }) {
 }
 
 export function OrdersPage() {
-  const { orders } = useStore();
+  const { orders, reviews } = useStore();
+  const [tab, setTab] = useState("all");
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const visibleOrders = orders.filter(o => tab === "active" ? o.status !== "delivered" : tab === "history" ? o.status === "delivered" : true);
   const [reviewOrder, setReviewOrder] = useState<Order | null>(null);
 
   // Auto-trigger review modal when an order transitions to delivered and isn't reviewed
   useEffect(() => {
-    const pending = orders.find((o) => o.status === "delivered" && !o.reviewed && o.origin === "client");
+    const pending = orders.find((o) => o.status === "delivered" && !o.reviewed && !dismissed.includes(o.id) && o.origin === "client");
     if (pending && !reviewOrder) setReviewOrder(pending);
-  }, [orders, reviewOrder]);
+  }, [orders, reviewOrder, dismissed]);
 
   return (
     <div className="min-h-screen bg-slate-white">
@@ -132,32 +126,41 @@ export function OrdersPage() {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="text-xs font-bold uppercase tracking-[0.3em] text-azure">My Orders</div>
-            <h1 className="mt-2 font-display text-4xl font-black text-deep">Real-time delivery pipeline</h1>
+            <h1 className="mt-2 font-display text-4xl font-black text-deep">Your water, your way</h1>
           </div>
           <Button asChild variant="outline" className="rounded-full">
-            <Link to="/">Back to shop</Link>
+            <Link to="/browse">Browse water</Link>
           </Button>
         </div>
 
-        {orders.length === 0 ? (
+        <Tabs value={tab} onValueChange={setTab}>
+          <TabsList className="mb-6 flex h-auto w-full flex-wrap justify-start gap-1 bg-secondary p-1">
+            <TabsTrigger value="all">All orders</TabsTrigger><TabsTrigger value="active">Active</TabsTrigger><TabsTrigger value="history">History</TabsTrigger><TabsTrigger value="reminders">Refill reminders</TabsTrigger><TabsTrigger value="reviews">My reviews</TabsTrigger>
+          </TabsList>
+          <TabsContent value="reminders"><BuyerPreferences /></TabsContent>
+          <TabsContent value="reviews"><h2 className="mb-4 text-2xl font-bold">Your feedback</h2>{reviews.length ? reviews.map(r => <article key={r.id} className="border-b border-border py-4"><p className="font-semibold">{r.rating}/5 · {r.clientName}</p><p className="mt-1 text-muted-foreground">{r.comment}</p></article>) : <p className="py-8 text-muted-foreground">Your reviews will appear here after a delivered order.</p>}</TabsContent>
+          {["all", "active", "history"].map(value => <TabsContent key={value} value={value}>
+        {visibleOrders.length === 0 ? (
           <div className="grid place-items-center rounded-3xl border border-dashed border-border bg-white/60 p-16 text-center">
             <div>
               <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-secondary">
                 <PackageCheck className="h-8 w-8 text-muted-foreground" />
               </div>
-              <p className="mt-4 text-muted-foreground">You haven't placed any orders yet.</p>
+              <p className="mt-4 text-muted-foreground">{tab === "history" ? "No delivered orders yet." : tab === "active" ? "No active orders right now." : "Your first refill is just a few taps away."}</p>
               <Button asChild className="mt-4 rounded-full bg-deep text-white hover:bg-deep/90">
-                <Link to="/">Start shopping</Link>
+                <Link to="/browse">Browse water</Link>
               </Button>
             </div>
           </div>
         ) : (
           <div className="space-y-5">
-            {orders.map((o) => <OrderCard key={o.id} order={o} />)}
+            {visibleOrders.map((o) => <OrderCard key={o.id} order={o} />)}
           </div>
         )}
+          </TabsContent>)}
+        </Tabs>
       </div>
-      <ReviewModal order={reviewOrder} onClose={() => setReviewOrder(null)} />
+      <ReviewModal order={reviewOrder} onClose={() => { if (reviewOrder) setDismissed(prev => [...prev, reviewOrder.id]); setReviewOrder(null); }} />
     </div>
   );
 }

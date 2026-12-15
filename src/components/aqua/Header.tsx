@@ -1,80 +1,50 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Droplet, ShoppingCart, User2, Store, UserCircle2, LayoutDashboard } from "lucide-react";
+import { Droplet, ShoppingCart, User2, Store, Menu, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useStore } from "@/lib/store";
 
-interface Props {
-  onCart: () => void;
-  onAuth: () => void;
-}
+interface Props { onCart: () => void; onAuth: () => void; }
+const LINKS = [["/browse", "Browse water"], ["/orders", "My orders"], ["/about", "About"], ["/support", "Support"], ["/seller", "Seller Hub"]] as const;
 
 export function Header({ onCart, onAuth }: Props) {
   const { cart, user, role, setRole } = useStore();
+  const [menuOpen, setMenuOpen] = useState(false);
   const count = cart.reduce((n, i) => n + i.qty, 0);
-
   return (
-    <header className="sticky top-0 z-40 border-b border-white/40 glass">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="grid h-9 w-9 place-items-center rounded-xl gradient-ocean text-white shadow-lg">
-            <Droplet className="h-5 w-5" strokeWidth={2.5} />
-          </div>
-          <div className="font-display text-xl font-black tracking-tight text-deep">
-            AQUA<span className="ml-1 text-azure">·</span>
-          </div>
-        </Link>
-
-        <nav className="ml-6 hidden items-center gap-5 text-sm font-medium text-muted-foreground md:flex">
-          {([
-            ["/browse", "Browse"],
-            ["/orders", "Track Order"],
-            ["/about", "About"],
-            ["/support", "Support"],
-            ["/seller", "Seller Hub"],
-          ] as const).map(([to, label]) => (
-            <Link key={to} to={to} className="transition hover:text-foreground" activeProps={{ className: "font-bold text-deep" }}>{label}</Link>
-          ))}
-        </nav>
-
-        <div className="ml-auto flex items-center gap-2">
-          {/* Role switcher */}
-          <div className="hidden items-center gap-1 rounded-full border border-border bg-white/70 p-1 sm:inline-flex">
-            <button
-              onClick={() => setRole("client")}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition ${role === "client" ? "bg-deep text-white shadow" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              <UserCircle2 className="h-3.5 w-3.5" /> Client
-            </button>
-            <Link
-              to="/seller"
-              onClick={() => setRole("seller")}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition ${role === "seller" ? "bg-deep text-white shadow" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              <Store className="h-3.5 w-3.5" /> Seller
-            </Link>
-          </div>
-
-          <Button variant="ghost" size="sm" onClick={onAuth} className="gap-2">
-            <User2 className="h-4 w-4" />
-            <span className="hidden sm:inline">{user ? user.name : "Sign in"}</span>
-          </Button>
-          {role === "seller" ? (
-            <Button asChild size="sm" className="gap-2 bg-deep text-white hover:bg-deep/90">
-              <Link to="/seller"><LayoutDashboard className="h-4 w-4" /><span className="hidden sm:inline">Dashboard</span></Link>
-            </Button>
-          ) : (
-            <Button size="sm" onClick={onCart} className="relative gap-2 bg-deep text-white hover:bg-deep/90">
-              <ShoppingCart className="h-4 w-4" />
-              <span className="hidden sm:inline">Cart</span>
-              {count > 0 && (
-                <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-azure px-1 text-[10px] font-bold text-white shadow">
-                  {count}
-                </span>
-              )}
-            </Button>
-          )}
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-xl">
+      <div className="mx-auto grid h-16 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-8">
+          <Link to="/" aria-label="AQUA home" className="flex shrink-0 items-center gap-2 text-primary">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground"><Droplet className="h-5 w-5" /></span>
+            <span className="font-display text-xl font-extrabold">AQUA<span className="text-ocean">·</span></span>
+          </Link>
+          <nav aria-label="Main navigation" className="hidden min-w-0 items-center gap-5 text-sm xl:flex">
+            {LINKS.map(([to, label]) => <Link key={to} to={to} className="whitespace-nowrap text-muted-foreground transition hover:text-primary" activeProps={{ className: "font-semibold text-primary" }}>{label}</Link>)}
+          </nav>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <Button variant="ghost" size="sm" onClick={onAuth} aria-label={user ? "Your account" : "Sign in"} className="h-11 max-w-36 gap-2"><User2 className="h-4 w-4 shrink-0" /><span className="hidden truncate sm:inline">{user?.name ?? "Sign in"}</span></Button>
+          <Button size="sm" onClick={onCart} aria-label={`Open cart${count ? `, ${count} items` : ""}`} className="relative h-11 gap-2"><ShoppingCart className="h-4 w-4" /><span className="hidden sm:inline">Cart</span>{count > 0 && <span className="rounded-full bg-primary-foreground px-1.5 text-xs font-bold text-primary">{count}</span>}</Button>
+          <Button variant="ghost" size="icon" aria-label="Open navigation" onClick={() => setMenuOpen(true)} className="h-11 w-11 xl:hidden"><Menu className="h-5 w-5" /></Button>
         </div>
       </div>
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent className="flex w-full max-w-sm flex-col bg-background">
+          <SheetHeader className="text-left"><SheetTitle className="font-display text-2xl">AQUA</SheetTitle><SheetDescription>Water is Life</SheetDescription></SheetHeader>
+          <nav aria-label="Mobile navigation" className="mt-6 grid gap-2">
+            {LINKS.map(([to, label]) => <Button asChild key={to} variant="ghost" className="h-12 justify-start"><Link to={to} onClick={() => setMenuOpen(false)} activeProps={{ className: "bg-secondary font-bold text-primary" }}>{label}</Link></Button>)}
+          </nav>
+          <div className="mt-auto border-t border-border pt-5">
+            <p className="mb-3 text-xs font-semibold uppercase text-muted-foreground">Marketplace view</p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant={role === "client" ? "default" : "outline"} onClick={() => { setRole("client"); setMenuOpen(false); }}><User2 className="h-4 w-4" />Buyer</Button>
+              <Button asChild variant={role === "seller" ? "default" : "outline"}><Link to="/seller" onClick={() => { setRole("seller"); setMenuOpen(false); }}><Store className="h-4 w-4" />Seller</Link></Button>
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
     </header>
   );
 }

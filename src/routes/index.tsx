@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/aqua/Header";
+import { HomeDiscovery } from "@/components/aqua/HomeDiscovery";
 import { Hero } from "@/components/aqua/Hero";
 import { DropPointSelector } from "@/components/aqua/DropPointSelector";
 import { ProductCatalog } from "@/components/aqua/ProductCatalog";
@@ -16,9 +17,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "AQUA — Water is Life · Pure water, delivered" },
-      { name: "description", content: "Ultra-pure drinking water on demand. Bottles, crates and refillable jugs — free station pickup or fast home & office delivery. Pay with Airtel Money." },
+      { name: "description", content: "Ultra-pure drinking water on demand. Bottles, crates and refillable jugs — free station pickup or fast home & office delivery. Pay directly with M-Pesa or Airtel Money." },
       { property: "og:title", content: "AQUA — Water is Life" },
-      { property: "og:description", content: "Bottles, crates & 20L jugs. Delivered or picked up. Pay with Airtel Money." },
+      { property: "og:description", content: "Bottles, crates & 20L jugs. Delivered or picked up. Pay directly with M-Pesa or Airtel Money." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -38,8 +39,9 @@ function Index() {
       <Header onCart={() => setCartOpen(true)} onAuth={() => setAuthOpen(true)} />
       <Hero />
       <DropPointSelector />
-      <Features />
+      <HomeDiscovery />
       <ProductCatalog />
+      <Features />
       <FulfillmentSection />
       <PaymentBanner onOpen={() => setCheckoutOpen(true)} />
       <Footer />

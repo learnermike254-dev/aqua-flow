@@ -1,4 +1,5 @@
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter, SheetDescription } from "@/components/ui/sheet";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useStore, formatKES as formatUGX } from "@/lib/store";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
@@ -18,6 +19,7 @@ export function CartDrawer({ open, onOpenChange, onCheckout }: Props) {
       <SheetContent className="flex w-full flex-col gap-0 border-l-white/40 bg-white/90 backdrop-blur-xl sm:max-w-md">
         <SheetHeader className="border-b border-border pb-4">
           <SheetTitle className="font-display text-2xl text-deep">Your Cart</SheetTitle>
+          <SheetDescription>Review your water and delivery total before checkout.</SheetDescription>
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto py-4">
@@ -28,6 +30,7 @@ export function CartDrawer({ open, onOpenChange, onCheckout }: Props) {
                   <ShoppingBag className="h-7 w-7 text-muted-foreground" />
                 </div>
                 <p className="mt-4 text-sm text-muted-foreground">Your cart is empty.</p>
+                <Button asChild className="mt-4"><Link to="/browse" onClick={() => onOpenChange(false)}>Browse water</Link></Button>
               </div>
             </div>
           ) : (
@@ -43,13 +46,13 @@ export function CartDrawer({ open, onOpenChange, onCheckout }: Props) {
                     <div className="mt-1 text-sm font-bold text-deep">{formatUGX(i.unitPrice * i.qty)}</div>
                   </div>
                   <div className="flex flex-col items-end gap-1">
-                    <button onClick={() => removeFromCart(i.key)} className="text-muted-foreground hover:text-destructive">
+                    <Button variant="ghost" size="icon" aria-label={`Remove ${i.name}`} onClick={() => removeFromCart(i.key)} className="h-9 w-9 text-muted-foreground hover:text-destructive">
                       <Trash2 className="h-4 w-4" />
-                    </button>
+                    </Button>
                     <div className="inline-flex items-center rounded-full border border-input bg-white">
-                      <button onClick={() => updateQty(i.key, i.qty - 1)} className="grid h-7 w-7 place-items-center rounded-l-full hover:bg-secondary"><Minus className="h-3 w-3" /></button>
+                      <Button variant="ghost" size="icon" aria-label={`Decrease ${i.name} quantity`} disabled={i.qty <= 1} onClick={() => updateQty(i.key, i.qty - 1)} className="h-9 w-9"><Minus className="h-3 w-3" /></Button>
                       <div className="w-6 text-center text-xs font-bold">{i.qty}</div>
-                      <button onClick={() => updateQty(i.key, i.qty + 1)} className="grid h-7 w-7 place-items-center rounded-r-full hover:bg-secondary"><Plus className="h-3 w-3" /></button>
+                      <Button variant="ghost" size="icon" aria-label={`Increase ${i.name} quantity`} onClick={() => updateQty(i.key, i.qty + 1)} className="h-9 w-9"><Plus className="h-3 w-3" /></Button>
                     </div>
                   </div>
                 </li>

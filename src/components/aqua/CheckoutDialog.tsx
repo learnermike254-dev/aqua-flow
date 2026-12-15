@@ -1,181 +1,55 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { useStore, formatKES, type PayProvider } from "@/lib/store";
+import { useStore, formatKES } from "@/lib/store";
 import { api } from "@/services/api";
-import { Smartphone, ShieldCheck, Loader2, KeyRound, CheckCircle2, Copy, Store as StoreIcon } from "lucide-react";
+import { checkoutError, DELIVERY_SLOTS } from "@/lib/checkout-validation";
+import { Smartphone, Loader2, Store, Truck, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
-interface Props {
-  open: boolean;
-  onOpenChange: (v: boolean) => void;
-  onDone: (orderId: string, code: string) => void;
-}
-
-type PayStatus = "idle" | "awaiting" | "submitted" | "verified";
-
+interface Props { open: boolean; onOpenChange: (v: boolean) => void; onDone: (orderId: string, code: string) => void; }
+const fieldClass = "mt-2 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 export function CheckoutDialog({ open, onOpenChange, onDone }: Props) {
-  const {
-    cart, subtotal, deliveryFee, fulfillment, address, dropoffNotes, pickupSlot,
-    createOrder, clearCart, stations, selectedStationId, selectedDropPointId, setSelectedStationId,
-    user,
-  } = useStore();
-  const total = subtotal + deliveryFee;
-  const station = useMemo(() => stations.find((s) => s.id === selectedStationId), [stations, selectedStationId]);
-
-  const [provider, setProvider] = useState<PayProvider>(station?.paymentProvider ?? "mpesa");
+  const { cart, subtotal, deliveryFee, fulfillment, setFulfillment, address, setAddress, dropoffNotes, setDropoffNotes, pickupSlot, setPickupSlot, deliverySlot, setDeliverySlot, createOrder, clearCart, stations, dropPoints, selectedStationId, selectedDropPointId, setSelectedStationId, setSelectedDropPointId } = useStore();
   const [code, setCode] = useState("");
-  const [status, setStatus] = useState<PayStatus>("idle");
-  const [reference, setReference] = useState<string>("");
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-
+  const total = subtotal + deliveryFee;
+  const available = useMemo(() => stations.filter(s => s.activated && s.dropPointIds.includes(selectedDropPointId)), [stations, selectedDropPointId]);
+  const station = available.find(s => s.id === selectedStationId);
+  useEffect(() => { setCode(""); setError(null); }, [open, selectedStationId]);
   const submit = async () => {
-    if (!selectedDropPointId) return toast.error("Select a drop-point first");
-    if (!station) return toast.error("Select a station vendor first");
-    if (fulfillment === "delivery" && !address) return toast.error("Enter a delivery address");
-    if (fulfillment === "pickup" && !pickupSlot) return toast.error("Pick a time slot");
-    if (code.trim().length < 6) return toast.error("Enter the transaction reference from your payment");
-
+    if (loading) return;
+    const issue = checkoutError({itemCount:cart.length, dropPointId:selectedDropPointId, ...(station ? {station} : {}), fulfillment, address, slot:fulfillment === "pickup" ? pickupSlot : deliverySlot, code});
+    setError(issue);
+    if (issue || !station) return;
     setLoading(true);
     try {
-      setStatus("awaiting");
-      const res = await api.verifyMobileMoneyCode({ provider, code, orderId: "pending", stationNumber: station.paymentNumber });
-      setReference(res.reference);
-      setStatus("submitted");
-
-      const order = createOrder({
-        items: cart,
-        subtotal, deliveryFee, total,
-        fulfillment,
-        dropPointId: selectedDropPointId,
-        stationId: station.id,
-        address: fulfillment === "delivery" ? `${address}${dropoffNotes ? ` — ${dropoffNotes}` : ""}` : undefined,
-        pickupSlot: fulfillment === "pickup" ? pickupSlot : undefined,
-        paymentProvider: provider,
-        paymentRef: res.reference,
-        paymentStatus: "submitted",
-      });
+      const res = await api.verifyMobileMoneyCode({provider:station.paymentProvider, code:code.trim(), orderId:"pending", stationNumber:station.paymentNumber});
+      const order = createOrder({items:cart, subtotal, deliveryFee, total, fulfillment, dropPointId:selectedDropPointId, stationId:station.id,
+        ...(fulfillment === "delivery" ? {address:`${address.trim()}${dropoffNotes.trim() ? ` — ${dropoffNotes.trim()}` : ""}`, deliverySlot} : {pickupSlot}),
+        paymentProvider:station.paymentProvider, paymentRef:res.reference, paymentStatus:res.status === "verified" ? "verified" : res.status === "submitted" ? "submitted" : "awaiting"});
       clearCart();
-      toast.success("Order placed", { description: `Sent to ${station.name}` });
-      setTimeout(() => {
-        setStatus("verified");
-        onDone(order.id, order.verificationCode);
-      }, 800);
-    } catch (e) {
-      toast.error("Payment failed", { description: String(e) });
-      setStatus("idle");
-    } finally {
-      setLoading(false);
-    }
+      toast.success("Order placed", {description:res.status === "verified" ? "Payment verified by the payment service." : "Your station will confirm the payment reference."});
+      onDone(order.id, order.verificationCode);
+    } catch { setError("Payment failed — try again. Your cart has been kept."); }
+    finally { setLoading(false); }
   };
-
-  const StatusBadge = () => {
-    const map = {
-      idle: { label: "Not started", cls: "bg-white/15 text-white" },
-      awaiting: { label: "Verifying…", cls: "bg-amber-100 text-amber-800" },
-      submitted: { label: "Payment Submitted", cls: "bg-sky-100 text-sky-800" },
-      verified: { label: "Verified", cls: "bg-emerald-100 text-emerald-800" },
-    } as const;
-    const s = map[status];
-    return (
-      <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${s.cls}`}>
-        {status === "awaiting" && <Loader2 className="h-3 w-3 animate-spin" />}
-        {status === "submitted" && <ShieldCheck className="h-3 w-3" />}
-        {status === "verified" && <CheckCircle2 className="h-3 w-3" />}
-        {s.label}
-      </span>
-    );
-  };
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg overflow-hidden border-white/40 bg-white/95 p-0 backdrop-blur-xl">
-        <div className="relative gradient-ocean p-6 text-white">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 font-display text-2xl text-white">
-              <Smartphone className="h-6 w-6" /> Direct Mobile Money
-            </DialogTitle>
-            <DialogDescription className="text-white/70">
-              Pay {formatKES(total)} directly to your chosen AQUA station vendor.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="mt-4"><StatusBadge /></div>
+    <Dialog open={open} onOpenChange={v=> { if (!loading) onOpenChange(v); }}>
+      <DialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto bg-background p-5 sm:p-6">
+        <DialogHeader><DialogTitle className="font-display text-2xl">Complete your order</DialogTitle><DialogDescription>Choose your station and delivery details before submitting payment.</DialogDescription></DialogHeader>
+        <div className="grid grid-cols-2 gap-2"><Button variant={fulfillment === "delivery" ? "default" : "outline"} onClick={()=>setFulfillment("delivery")}><Truck className="h-4 w-4"/>Delivery</Button><Button variant={fulfillment === "pickup" ? "default" : "outline"} onClick={()=>setFulfillment("pickup")}><Store className="h-4 w-4"/>Free pickup</Button></div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div><label htmlFor="checkout-area" className="text-sm font-semibold">Delivery area</label><select id="checkout-area" disabled={loading} value={selectedDropPointId} onChange={e=>{setSelectedDropPointId(e.target.value);setSelectedStationId("");}} className={fieldClass}><option value="">Choose area</option>{dropPoints.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select></div>
+          <div><label htmlFor="checkout-station" className="text-sm font-semibold">Station</label><select id="checkout-station" disabled={loading || !selectedDropPointId} value={station?.id ?? ""} onChange={e=>setSelectedStationId(e.target.value)} className={fieldClass}><option value="">Choose station</option>{available.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
         </div>
-
-        <div className="max-h-[70vh] overflow-y-auto p-6">
-          {!station ? (
-            <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-              <StoreIcon className="mx-auto mb-2 h-6 w-6 text-azure" />
-              Select a drop-point and station vendor first.
-              <div className="mt-3">
-                {stations.filter(s => s.activated).slice(0, 3).map(s => (
-                  <button key={s.id} onClick={() => setSelectedStationId(s.id)} className="m-1 rounded-full border border-border bg-white px-3 py-1 text-xs">
-                    {s.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="rounded-2xl border border-border bg-secondary p-4">
-                <div className="text-xs uppercase tracking-widest text-muted-foreground">Paying to</div>
-                <div className="mt-1 flex items-center justify-between gap-2">
-                  <div>
-                    <div className="font-display text-lg font-black text-deep">{station.name}</div>
-                    <div className="text-xs text-muted-foreground">{station.ownerName} · {station.contact}</div>
-                  </div>
-                  <div className="rounded-xl bg-white px-3 py-2 text-right">
-                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground">{station.paymentProvider === "mpesa" ? "M-Pesa" : "Airtel"}</div>
-                    <div className="font-mono font-bold text-deep">{station.paymentNumber}</div>
-                  </div>
-                </div>
-              </div>
-
-              <Tabs value={provider} onValueChange={(v) => setProvider(v as PayProvider)} className="mt-4">
-                <TabsList className="grid w-full grid-cols-2 rounded-full bg-secondary p-1">
-                  <TabsTrigger value="mpesa" className="rounded-full data-[state=active]:bg-deep data-[state=active]:text-white">M-Pesa</TabsTrigger>
-                  <TabsTrigger value="airtel" className="rounded-full data-[state=active]:bg-deep data-[state=active]:text-white">Airtel Money</TabsTrigger>
-                </TabsList>
-                <TabsContent value={provider} className="mt-4 space-y-3">
-                  <div className="rounded-xl bg-white p-3 text-xs text-muted-foreground">
-                    1. Send <span className="font-bold text-deep">{formatKES(total)}</span> via {provider === "mpesa" ? "M-Pesa" : "Airtel Money"} to <span className="font-mono font-bold text-deep">{station.paymentNumber}</span>.<br />
-                    2. Paste the confirmation code below to verify.
-                  </div>
-                  <label className="text-sm font-semibold text-deep">Transaction reference code</label>
-                  <div className="flex items-center gap-2 rounded-xl border border-input bg-white px-3">
-                    <KeyRound className="h-4 w-4 text-muted-foreground" />
-                    <input
-                      value={code}
-                      onChange={(e) => setCode(e.target.value.toUpperCase())}
-                      placeholder={provider === "mpesa" ? "e.g. SKI7GH2X9K" : "e.g. AMX981273"}
-                      className="h-11 flex-1 bg-transparent text-sm outline-none tracking-widest"
-                    />
-                  </div>
-                </TabsContent>
-              </Tabs>
-
-              {reference && (
-                <div className="mt-4 flex items-center justify-between rounded-xl bg-secondary p-3 text-sm">
-                  <span className="text-muted-foreground">Reference</span>
-                  <div className="flex items-center gap-2 font-mono font-bold text-deep">
-                    {reference}
-                    <button onClick={() => { navigator.clipboard.writeText(reference); toast("Copied"); }}>
-                      <Copy className="h-3.5 w-3.5 text-muted-foreground" />
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <Button onClick={submit} disabled={loading || cart.length === 0} className="mt-5 h-11 w-full rounded-full bg-deep text-white hover:bg-deep/90">
-                {loading ? <><Loader2 className="h-4 w-4 animate-spin" /> Processing…</> : `Verify & Place Order · ${formatKES(total)}`}
-              </Button>
-              {user ? null : (
-                <p className="mt-2 text-center text-[11px] text-muted-foreground">Placing as guest — sign in to track across devices.</p>
-              )}
-            </>
-          )}
-        </div>
+        {fulfillment === "delivery" ? <><div><label htmlFor="checkout-address" className="text-sm font-semibold">Delivery address</label><input id="checkout-address" autoComplete="street-address" value={address} onChange={e=>setAddress(e.target.value)} placeholder="Street, building, apartment" className={fieldClass}/></div><div><label htmlFor="checkout-notes" className="text-sm font-semibold">Drop-off instructions <span className="font-normal text-muted-foreground">(optional)</span></label><input id="checkout-notes" value={dropoffNotes} onChange={e=>setDropoffNotes(e.target.value)} className={fieldClass}/></div><div><label htmlFor="checkout-slot" className="text-sm font-semibold">Preferred delivery time</label><select id="checkout-slot" value={deliverySlot} onChange={e=>setDeliverySlot(e.target.value)} className={fieldClass}><option value="">Choose time</option>{DELIVERY_SLOTS.map(s=><option key={s}>{s}</option>)}</select><p className="mt-1 text-xs text-muted-foreground">Your station will confirm availability.</p></div></> : <div><label htmlFor="checkout-pickup" className="text-sm font-semibold">Pickup time</label><select id="checkout-pickup" value={pickupSlot} onChange={e=>setPickupSlot(e.target.value)} className={fieldClass}><option value="">Choose time</option>{["08:00–10:00", "10:00–12:00", "12:00–14:00", "14:00–16:00", "16:00–18:00"].map(s=><option key={s}>{s}</option>)}</select><p className="mt-1 text-xs text-muted-foreground">Confirm pickup location and opening hours with your station.</p></div>}
+        <div className="space-y-2 border-y border-border py-4 text-sm"><div className="flex justify-between"><span>Water & accessories</span><span>{formatKES(subtotal)}</span></div><div className="flex justify-between text-muted-foreground"><span>{fulfillment === "pickup" ? "Pickup" : "Delivery"}</span><span>{formatKES(deliveryFee)}</span></div><div className="flex justify-between text-lg font-bold"><span>Total</span><span>{formatKES(total)}</span></div></div>
+        {station && <div className="rounded-lg bg-secondary p-4"><p className="flex items-center gap-2 font-semibold"><Smartphone className="h-4 w-4"/>{station.paymentProvider === "mpesa" ? "M-Pesa" : "Airtel Money"} · {station.name}</p><p className="mt-2 text-sm">Send {formatKES(total)} to <strong className="font-mono">{station.paymentNumber}</strong>, then enter your reference.</p>{!import.meta.env.VITE_API_BASE_URL && <p className="mt-2 text-xs font-medium text-muted-foreground">Demo checkout — use a sample reference. Do not send real money.</p>}</div>}
+        <div><label htmlFor="checkout-code" className="text-sm font-semibold">Transaction reference</label><input id="checkout-code" value={code} onChange={e=>setCode(e.target.value.toUpperCase())} placeholder="e.g. SKI7GH2X9K" className={fieldClass} aria-describedby="payment-state"/><p id="payment-state" className="mt-2 flex items-center gap-1 text-xs text-muted-foreground"><ShieldCheck className="h-3 w-3"/>Reference submission is not payment confirmation.</p></div>
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <Button onClick={submit} disabled={loading || !cart.length} className="h-12 w-full">{loading ? <><Loader2 className="h-4 w-4 animate-spin"/>Submitting…</> : `Place order · ${formatKES(total)}`}</Button>
       </DialogContent>
     </Dialog>
   );

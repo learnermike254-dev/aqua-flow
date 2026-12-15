@@ -1,5 +1,13 @@
 # AQUA expansion roadmap
 
+## Current UI/UX review
+- [ ] Restore mobile navigation and accessible cart actions
+- [ ] Improve homepage imagery, ordering steps, and featured stations
+- [ ] Add buyer order tabs and device-local refill preferences
+- [ ] Clarify checkout, persist delivery slots, and prevent misleading payment confirmation
+- [ ] Verify mobile/desktop ordering and navigation; review changes
+- [ ] Promo discounts: waiting for approved codes; no discount applied meanwhile
+
 - [ ] Add account profiles, safe roles, addresses, payments, listings, orders, reviews, and refill settings (fix open database security warning)
 - [ ] Add managed email/password and Google sign-in with reset flow
 - [x] Shared navigation links, footer links, persistent cart

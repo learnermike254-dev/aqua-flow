@@ -156,6 +156,7 @@ export interface Order {
   dropPointId: string;
   stationId: string;
   pickupSlot?: string;
+  deliverySlot?: string;
   paymentProvider: PayProvider;
   paymentRef?: string;
   paymentStatus: "awaiting" | "submitted" | "verified";
@@ -186,6 +187,8 @@ interface StoreState {
   setAddress: (a: string) => void;
   dropoffNotes: string;
   setDropoffNotes: (s: string) => void;
+  deliverySlot: string;
+  setDeliverySlot: (s: string) => void;
   pickupSlot: string;
   setPickupSlot: (s: string) => void;
   deliveryFee: number;
@@ -235,6 +238,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [address, setAddress] = useState("");
   const [dropoffNotes, setDropoffNotes] = useState("");
   const [pickupSlot, setPickupSlot] = useState("");
+  const [deliverySlot, setDeliverySlot] = useState("");
+  const [hydrated, setHydrated] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [stations, setStations] = useState<Station[]>(SEED_STATIONS);
@@ -253,6 +258,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setOrders(s.orders ?? []);
         setUser(s.user ?? null);
         setFulfillment(s.fulfillment ?? "delivery");
+        setAddress(s.address ?? "");
+        setDropoffNotes(s.dropoffNotes ?? "");
+        setPickupSlot(s.pickupSlot ?? "");
+        setDeliverySlot(s.deliverySlot ?? "");
         setStations(s.stations ?? SEED_STATIONS);
         setReviews(s.reviews ?? []);
         setSelectedDropPointId(s.selectedDropPointId ?? "");
@@ -260,15 +269,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setCurrentSellerStationId(s.currentSellerStationId ?? null);
         setRole(s.role ?? "client");
       }
-    } catch { /* noop */ }
+    } catch { /* Keep default state if saved data is unavailable. */ }
+    setHydrated(true);
   }, []);
   useEffect(() => {
     if (typeof window === "undefined") return;
-    localStorage.setItem("aqua-state-v2", JSON.stringify({
-      cart, orders, user, fulfillment, stations, reviews,
+    if (!hydrated) return;
+    try { localStorage.setItem("aqua-state-v2", JSON.stringify({
+      cart, orders, user, fulfillment, stations, reviews, address, dropoffNotes, pickupSlot, deliverySlot,
       selectedDropPointId, selectedStationId, currentSellerStationId, role,
-    }));
-  }, [cart, orders, user, fulfillment, stations, reviews, selectedDropPointId, selectedStationId, currentSellerStationId, role]);
+    })); } catch { /* Browser storage may be unavailable. */ }
+  }, [hydrated, cart, orders, user, fulfillment, stations, reviews, selectedDropPointId, selectedStationId, currentSellerStationId, role, address, dropoffNotes, pickupSlot, deliverySlot]);
 
   const subtotal = useMemo(() => cart.reduce((s, i) => s + i.unitPrice * i.qty, 0), [cart]);
   const deliveryFee = useMemo(() => {
@@ -300,6 +311,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     address, setAddress,
     dropoffNotes, setDropoffNotes,
     pickupSlot, setPickupSlot,
+    deliverySlot, setDeliverySlot,
     deliveryFee,
 
     dropPoints: DROP_POINTS,
