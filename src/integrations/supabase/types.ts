@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -28,6 +28,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           formatted_address: string
@@ -67,7 +68,7 @@ export type Database = {
           driver_phone: string | null
           eta_minutes: number | null
           id: string
-          items: Json
+          items: NonNullable<Json>
           order_number: string
           payment_method: string
           payment_status: string
@@ -78,6 +79,7 @@ export type Database = {
           updated_at: string
           verification_code: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           created_at?: string
@@ -88,7 +90,7 @@ export type Database = {
           driver_phone?: string | null
           eta_minutes?: number | null
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           order_number: string
           payment_method?: string
           payment_status?: string
@@ -109,7 +111,7 @@ export type Database = {
           driver_phone?: string | null
           eta_minutes?: number | null
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           order_number?: string
           payment_method?: string
           payment_status?: string
@@ -133,6 +135,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -166,6 +169,7 @@ export type Database = {
           refill_reminders: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -200,6 +204,7 @@ export type Database = {
           seller_response: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           comment?: string
@@ -249,6 +254,7 @@ export type Database = {
           updated_at: string
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           business_license?: string
           business_name: string
@@ -290,6 +296,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
