@@ -17,9 +17,17 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "AQUA — Water is Life · Pure water, delivered" },
-      { name: "description", content: "Ultra-pure drinking water on demand. Bottles, crates and refillable jugs — free station pickup or fast home & office delivery. Pay directly with M-Pesa or Airtel Money." },
+      {
+        name: "description",
+        content:
+          "Ultra-pure drinking water on demand. Bottles, crates and refillable jugs — free station pickup or fast home & office delivery. Pay directly with M-Pesa or Airtel Money.",
+      },
       { property: "og:title", content: "AQUA — Water is Life" },
-      { property: "og:description", content: "Bottles, crates & 20L jugs. Delivered or picked up. Pay directly with M-Pesa or Airtel Money." },
+      {
+        property: "og:description",
+        content:
+          "Bottles, crates & 20L jugs. Delivered or picked up. Pay directly with M-Pesa or Airtel Money.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -32,7 +40,10 @@ function Index() {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [successOpen, setSuccessOpen] = useState(false);
-  const [placed, setPlaced] = useState<{ orderId: string; code: string }>({ orderId: "", code: "" });
+  const [placed, setPlaced] = useState<{ orderId: string; code: string }>({
+    orderId: "",
+    code: "",
+  });
 
   return (
     <div className="relative min-h-screen">
@@ -49,7 +60,10 @@ function Index() {
       <CartDrawer
         open={cartOpen}
         onOpenChange={setCartOpen}
-        onCheckout={() => { setCartOpen(false); setCheckoutOpen(true); }}
+        onCheckout={() => {
+          setCartOpen(false);
+          setCheckoutOpen(true);
+        }}
       />
       <CheckoutDialog
         open={checkoutOpen}
@@ -61,7 +75,12 @@ function Index() {
         }}
       />
       <AuthDialog open={authOpen} onOpenChange={setAuthOpen} />
-      <OrderSuccess open={successOpen} onOpenChange={setSuccessOpen} orderId={placed.orderId} code={placed.code} />
+      <OrderSuccess
+        open={successOpen}
+        onOpenChange={setSuccessOpen}
+        orderId={placed.orderId}
+        code={placed.code}
+      />
     </div>
   );
 }

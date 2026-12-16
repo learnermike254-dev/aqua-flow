@@ -12,3 +12,4 @@
 - Keep buyer account interactions in the existing orders experience and shared marketplace shell so all pages retain cart access.
 - Treat mobile-money reference submission as pending unless the payment service explicitly confirms verification, to avoid misleading payment badges.
 - Persist buyer refill preferences on the current device only until notifications are connected, and state this limitation in the interface.
+- Share pickup slot options between homepage fulfillment and checkout so a customer's chosen time stays visible throughout ordering.

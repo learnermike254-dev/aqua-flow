@@ -22,7 +22,7 @@ export function OrderSuccess({ open, onOpenChange, orderId, code }: Props) {
           <DialogHeader className="mt-3 text-center">
             <DialogTitle className="text-center font-display text-2xl text-white">Order placed!</DialogTitle>
             <DialogDescription className="text-center text-white/80">
-              Order {orderId} · verified upon pickup/delivery
+              Order {orderId} · follow payment and delivery status in My Orders
             </DialogDescription>
           </DialogHeader>
         </div>

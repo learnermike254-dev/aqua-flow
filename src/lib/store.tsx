@@ -13,18 +13,80 @@ export interface Product {
 }
 
 export const PRODUCTS: Product[] = [
-  { id: "b-500", name: "Aqua Pure 500ml", category: "bottles", price: 30, sizes: ["500ml"], emoji: "💧", tag: "Everyday" },
-  { id: "b-1000", name: "Aqua Pure 1L", category: "bottles", price: 55, sizes: ["1L"], emoji: "💦" },
-  { id: "b-1500", name: "Aqua Pure 1.5L", category: "bottles", price: 80, sizes: ["1.5L"], emoji: "🫗", tag: "Popular" },
+  {
+    id: "b-500",
+    name: "Aqua Pure 500ml",
+    category: "bottles",
+    price: 30,
+    sizes: ["500ml"],
+    emoji: "💧",
+    tag: "Everyday",
+  },
+  {
+    id: "b-1000",
+    name: "Aqua Pure 1L",
+    category: "bottles",
+    price: 55,
+    sizes: ["1L"],
+    emoji: "💦",
+  },
+  {
+    id: "b-1500",
+    name: "Aqua Pure 1.5L",
+    category: "bottles",
+    price: 80,
+    sizes: ["1.5L"],
+    emoji: "🫗",
+    tag: "Popular",
+  },
 
-  { id: "c-6", name: "Family 6-Pack", category: "crates", price: 420, sizes: ["6 × 1.5L"], emoji: "📦" },
-  { id: "c-12", name: "Office 12-Pack", category: "crates", price: 780, sizes: ["12 × 1L"], emoji: "📦", tag: "Best Value" },
+  {
+    id: "c-6",
+    name: "Family 6-Pack",
+    category: "crates",
+    price: 420,
+    sizes: ["6 × 1.5L"],
+    emoji: "📦",
+  },
+  {
+    id: "c-12",
+    name: "Office 12-Pack",
+    category: "crates",
+    price: 780,
+    sizes: ["12 × 1L"],
+    emoji: "📦",
+    tag: "Best Value",
+  },
 
-  { id: "d-19", name: "Aqua Jug 18.9L", category: "dispenser", price: 650, sizes: ["18.9L"], variants: ["Refill Only", "New Bottle + Water"], emoji: "🪣", tag: "Home & Office" },
-  { id: "d-20", name: "Aqua Jug 20L", category: "dispenser", price: 720, sizes: ["20L"], variants: ["Refill Only", "New Bottle + Water"], emoji: "🪣" },
+  {
+    id: "d-19",
+    name: "Aqua Jug 18.9L",
+    category: "dispenser",
+    price: 650,
+    sizes: ["18.9L"],
+    variants: ["Refill Only", "New Bottle + Water"],
+    emoji: "🪣",
+    tag: "Home & Office",
+  },
+  {
+    id: "d-20",
+    name: "Aqua Jug 20L",
+    category: "dispenser",
+    price: 720,
+    sizes: ["20L"],
+    variants: ["Refill Only", "New Bottle + Water"],
+    emoji: "🪣",
+  },
 
   { id: "a-pump", name: "Manual Pump", category: "accessories", price: 350, emoji: "🔧" },
-  { id: "a-elec", name: "Electric Dispenser", category: "accessories", price: 4200, emoji: "⚡", tag: "Premium" },
+  {
+    id: "a-elec",
+    name: "Electric Dispenser",
+    category: "accessories",
+    price: 4200,
+    emoji: "⚡",
+    tag: "Premium",
+  },
   { id: "a-stand", name: "Aqua Stand", category: "accessories", price: 1800, emoji: "🧱" },
 ];
 
@@ -167,7 +229,11 @@ export interface Order {
   origin: "client" | "seller"; // seller = walk-in / phone-in
 }
 
-export interface User { id: string; email: string; name: string; }
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+}
 export type Role = "client" | "seller";
 
 interface StoreState {
@@ -198,7 +264,9 @@ interface StoreState {
   setSelectedDropPointId: (id: string) => void;
 
   stations: Station[];
-  addStation: (s: Omit<Station, "id" | "rating" | "reviewsCount" | "activated" | "deliveries" | "createdAt">) => Station;
+  addStation: (
+    s: Omit<Station, "id" | "rating" | "reviewsCount" | "activated" | "deliveries" | "createdAt">,
+  ) => Station;
   activateStation: (id: string, ref: string) => void;
   currentSellerStationId: string | null;
   setCurrentSellerStationId: (id: string | null) => void;
@@ -211,10 +279,13 @@ interface StoreState {
 
   orders: Order[];
   createOrder: (
-    o: Omit<Order, "id" | "createdAt" | "verificationCode" | "status" | "reviewed" | "clientName" | "origin"> & {
+    o: Omit<
+      Order,
+      "id" | "createdAt" | "verificationCode" | "status" | "reviewed" | "clientName" | "origin"
+    > & {
       clientName?: string;
       origin?: "client" | "seller";
-    }
+    },
   ) => Order;
   updateOrder: (id: string, patch: Partial<Order>) => void;
 
@@ -269,17 +340,54 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setCurrentSellerStationId(s.currentSellerStationId ?? null);
         setRole(s.role ?? "client");
       }
-    } catch { /* Keep default state if saved data is unavailable. */ }
+    } catch {
+      /* Keep default state if saved data is unavailable. */
+    }
     setHydrated(true);
   }, []);
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!hydrated) return;
-    try { localStorage.setItem("aqua-state-v2", JSON.stringify({
-      cart, orders, user, fulfillment, stations, reviews, address, dropoffNotes, pickupSlot, deliverySlot,
-      selectedDropPointId, selectedStationId, currentSellerStationId, role,
-    })); } catch { /* Browser storage may be unavailable. */ }
-  }, [hydrated, cart, orders, user, fulfillment, stations, reviews, selectedDropPointId, selectedStationId, currentSellerStationId, role, address, dropoffNotes, pickupSlot, deliverySlot]);
+    try {
+      localStorage.setItem(
+        "aqua-state-v2",
+        JSON.stringify({
+          cart,
+          orders,
+          user,
+          fulfillment,
+          stations,
+          reviews,
+          address,
+          dropoffNotes,
+          pickupSlot,
+          deliverySlot,
+          selectedDropPointId,
+          selectedStationId,
+          currentSellerStationId,
+          role,
+        }),
+      );
+    } catch {
+      /* Browser storage may be unavailable. */
+    }
+  }, [
+    hydrated,
+    cart,
+    orders,
+    user,
+    fulfillment,
+    stations,
+    reviews,
+    selectedDropPointId,
+    selectedStationId,
+    currentSellerStationId,
+    role,
+    address,
+    dropoffNotes,
+    pickupSlot,
+    deliverySlot,
+  ]);
 
   const subtotal = useMemo(() => cart.reduce((s, i) => s + i.unitPrice * i.qty, 0), [cart]);
   const deliveryFee = useMemo(() => {
@@ -291,31 +399,40 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [fulfillment, cart]);
 
   const value: StoreState = {
-    role, setRole,
+    role,
+    setRole,
 
     cart,
     addToCart: (item) => {
       setCart((prev) => {
         const key = `${item.productId}|${item.size ?? ""}|${item.variant ?? ""}`;
         const existing = prev.find((p) => p.key === key);
-        if (existing) return prev.map((p) => p.key === key ? { ...p, qty: p.qty + (item.qty ?? 1) } : p);
+        if (existing)
+          return prev.map((p) => (p.key === key ? { ...p, qty: p.qty + (item.qty ?? 1) } : p));
         return [...prev, { ...item, qty: item.qty ?? 1, key }];
       });
     },
-    updateQty: (key, qty) => setCart((prev) => prev.map((p) => p.key === key ? { ...p, qty: Math.max(1, qty) } : p)),
+    updateQty: (key, qty) =>
+      setCart((prev) => prev.map((p) => (p.key === key ? { ...p, qty: Math.max(1, qty) } : p))),
     removeFromCart: (key) => setCart((prev) => prev.filter((p) => p.key !== key)),
     clearCart: () => setCart([]),
     subtotal,
 
-    fulfillment, setFulfillment,
-    address, setAddress,
-    dropoffNotes, setDropoffNotes,
-    pickupSlot, setPickupSlot,
-    deliverySlot, setDeliverySlot,
+    fulfillment,
+    setFulfillment,
+    address,
+    setAddress,
+    dropoffNotes,
+    setDropoffNotes,
+    pickupSlot,
+    setPickupSlot,
+    deliverySlot,
+    setDeliverySlot,
     deliveryFee,
 
     dropPoints: DROP_POINTS,
-    selectedDropPointId, setSelectedDropPointId,
+    selectedDropPointId,
+    setSelectedDropPointId,
 
     stations,
     addStation: (s) => {
@@ -331,12 +448,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setStations((prev) => [station, ...prev]);
       return station;
     },
-    activateStation: (id, ref) => setStations((prev) => prev.map((s) => s.id === id ? { ...s, activated: true, activationRef: ref } : s)),
-    currentSellerStationId, setCurrentSellerStationId,
+    activateStation: (id, ref) =>
+      setStations((prev) =>
+        prev.map((s) => (s.id === id ? { ...s, activated: true, activationRef: ref } : s)),
+      ),
+    currentSellerStationId,
+    setCurrentSellerStationId,
 
-    selectedStationId, setSelectedStationId,
+    selectedStationId,
+    setSelectedStationId,
 
-    user, setUser,
+    user,
+    setUser,
 
     orders,
     createOrder: (o) => {
@@ -352,20 +475,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setOrders((prev) => [order, ...prev]);
       return order;
     },
-    updateOrder: (id, patch) => setOrders((prev) => prev.map((o) => o.id === id ? { ...o, ...patch } : o)),
+    updateOrder: (id, patch) =>
+      setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, ...patch } : o))),
 
     reviews,
     addReview: (r) => {
       const review: Review = { ...r, id: `rv-${Date.now().toString(36)}`, createdAt: Date.now() };
       setReviews((prev) => [review, ...prev]);
       // Update station rating & mark order reviewed
-      setStations((prev) => prev.map((s) => {
-        if (s.id !== r.stationId) return s;
-        const total = s.rating * s.reviewsCount + r.rating;
-        const count = s.reviewsCount + 1;
-        return { ...s, rating: Math.round((total / count) * 10) / 10, reviewsCount: count };
-      }));
-      setOrders((prev) => prev.map((o) => o.id === r.orderId ? { ...o, reviewed: true } : o));
+      setStations((prev) =>
+        prev.map((s) => {
+          if (s.id !== r.stationId) return s;
+          const total = s.rating * s.reviewsCount + r.rating;
+          const count = s.reviewsCount + 1;
+          return { ...s, rating: Math.round((total / count) * 10) / 10, reviewsCount: count };
+        }),
+      );
+      setOrders((prev) => prev.map((o) => (o.id === r.orderId ? { ...o, reviewed: true } : o)));
     },
   };
 
@@ -379,7 +505,11 @@ export function useStore() {
 }
 
 export function formatKES(n: number) {
-  return new Intl.NumberFormat("en-KE", { style: "currency", currency: "KES", maximumFractionDigits: 0 }).format(n);
+  return new Intl.NumberFormat("en-KE", {
+    style: "currency",
+    currency: "KES",
+    maximumFractionDigits: 0,
+  }).format(n);
 }
 // Back-compat alias so existing imports keep working
 export const formatUGX = formatKES;

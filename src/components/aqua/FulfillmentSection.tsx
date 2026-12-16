@@ -1,8 +1,7 @@
 import { useStore } from "@/lib/store";
 import { MapPin, Store, Clock, Navigation } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
-
-const SLOTS = ["Today · 2–4pm", "Today · 4–6pm", "Tomorrow · 9–11am", "Tomorrow · 2–4pm"];
+import { PICKUP_SLOTS } from "@/lib/checkout-validation";
 
 export function FulfillmentSection() {
   const { fulfillment, setFulfillment, address, setAddress, dropoffNotes, setDropoffNotes, pickupSlot, setPickupSlot } = useStore();
@@ -47,7 +46,7 @@ export function FulfillmentSection() {
                 <div>
                   <div className="mb-2 text-sm font-semibold text-deep">Pick a time slot</div>
                   <div className="grid grid-cols-2 gap-2">
-                    {SLOTS.map((s) => (
+                    {PICKUP_SLOTS.map((s) => (
                       <button key={s} onClick={() => setPickupSlot(s)}
                         className={`rounded-xl border px-3 py-2 text-sm transition ${pickupSlot === s ? "border-deep bg-deep text-white" : "border-border bg-white/70 hover:border-azure"}`}>
                         {s}

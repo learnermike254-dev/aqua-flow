@@ -84,7 +84,7 @@ export function SellerDashboard() {
 
     return (
       <div className="grid gap-5 lg:grid-cols-3">
-        <div className="space-y-5 lg:col-span-2">
+        <div className="min-w-0 space-y-5 lg:col-span-2">
           {/* Stats */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
@@ -104,7 +104,7 @@ export function SellerDashboard() {
           </div>
 
           <Tabs defaultValue="incoming">
-            <TabsList className="rounded-full bg-secondary p-1">
+            <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 rounded-lg bg-secondary p-1">
               <TabsTrigger value="incoming" className="rounded-full data-[state=active]:bg-deep data-[state=active]:text-white">Incoming · {incoming.length}</TabsTrigger>
               <TabsTrigger value="active" className="rounded-full data-[state=active]:bg-deep data-[state=active]:text-white">Active · {active.length}</TabsTrigger>
               <TabsTrigger value="done" className="rounded-full data-[state=active]:bg-deep data-[state=active]:text-white">Completed · {done.length}</TabsTrigger>
@@ -124,7 +124,7 @@ export function SellerDashboard() {
           </Tabs>
         </div>
 
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <ManualOrder stationId={stationId} />
 
           <div className="rounded-2xl border border-border bg-white/80 p-5">
@@ -210,6 +210,7 @@ function SellerOrderRow({ order, onAdvance }: { order: Order; onAdvance: (id: st
       </div>
       <div className="mt-2 text-xs text-muted-foreground">
         {order.fulfillment === "delivery" ? <><MapPin className="mr-1 inline h-3 w-3" />{order.address}</> : <>Pickup · {order.pickupSlot}</>}
+        {order.deliverySlot && <> · Preferred time: {order.deliverySlot}</>}
         {order.paymentRef && <> · Ref <span className="font-mono">{order.paymentRef}</span></>}
       </div>
     </div>
@@ -449,7 +450,7 @@ function ManualOrder({ stationId }: { stationId: string }) {
             ))}
           </div>
           <input value={paymentRef} onChange={(e) => setPaymentRef(e.target.value.toUpperCase())} placeholder="Ref (optional)"
-            className="h-10 flex-1 rounded-xl border border-input bg-white px-3 text-sm tracking-widest" />
+            className="h-10 min-w-0 flex-1 rounded-xl border border-input bg-white px-3 text-sm tracking-widest" />
         </div>
         <Button onClick={submit} className="mt-1 w-full rounded-full bg-deep text-white hover:bg-deep/90">
           <Plus className="h-4 w-4" /> Create order

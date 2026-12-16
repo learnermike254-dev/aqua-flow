@@ -6,7 +6,11 @@ export const Route = createFileRoute("/orders")({
   head: () => ({
     meta: [
       { title: "My Orders — AQUA" },
-      { name: "description", content: "Track your AQUA orders in real time: placed, accepted by station, in transit, and delivered. Save refill preferences." },
+      {
+        name: "description",
+        content:
+          "Track your AQUA orders in real time: placed, accepted by station, in transit, and delivered. Save refill preferences.",
+      },
       { property: "og:title", content: "My Orders — AQUA" },
       { property: "og:description", content: "Real-time timeline for your AQUA water orders." },
       { property: "og:type", content: "website" },
@@ -16,4 +20,10 @@ export const Route = createFileRoute("/orders")({
   component: OrdersRoute,
 });
 
-function OrdersRoute() { return <PageShell><OrdersPage /></PageShell>; }
+function OrdersRoute() {
+  return (
+    <PageShell>
+      <OrdersPage />
+    </PageShell>
+  );
+}
